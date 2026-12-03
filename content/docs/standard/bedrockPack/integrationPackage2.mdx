@@ -1,0 +1,100 @@
+---
+title: "基岩版整合包规范 v2"
+description: "整合包规范 v2，最后更新日期 26.12.4"
+---
+
+# 先决条件
+
+该整合包格式不包含游戏本体，但可以包含 资源包/行为包、DllMod，LeviLamina Mod 等存在于整合包内  
+**分发各文件时应注意原作者的协议是否允许分发**
+
+# 文件结构：
+
+```
+整合包根目录/
+│
+├── mods/                # Mods目录
+│   ├── ll.mods          # LeviLamina Mod 目录
+│   ├── dll.mods         # 普通的 DllMod 目录
+│   └── manifest.json    # Mods 文件信息
+│
+├── packs/               # 资源包与行为包目录
+│   ├── resource_packs/  # 资源包
+│   ├── behavior_packs/  # 行为包
+│   ├── cape_packs/      # 披风包
+│   └── skin_packs/      # 皮肤包
+│
+├── config/              # 配置目录
+│   ├── (存放各启动器配置文件的目录，需要用不同文件夹区分启动器)
+│   └── bedrockboot2/    # 例如 BedrockBoot 的配置目录
+│
+├── worlds/              # 存档目录
+│   └── (存放游戏世界存档)
+│
+├── LICENCE              # 协议文件
+├── README.md            # 说明文件
+├── pack_icon.png        # 整合包图标文件
+└── pack.json            # 整合包信息文件
+```
+
+**请注意：`pack_icon.png` 必须是 `png` 格式的图片**  
+**`packs` 内的包存放已打包的文件，例如 `.mcappx`，`.mcaddon`，`.mccapes`**  
+**`worlds` 内存放打包存档，例如 `.mcworld`**  
+
+# pack.json
+
+```json
+{
+    "packVersion": 2, // 整合包规范版本，该版本为 2
+    "name": "pack.name",
+    "description": "pack.description",
+    "version": [0, 0, 0, 1], // 整合包版本，由整合包作者设定
+    "mostAllowLicence": true, // 是否要求安装前询问是否同意整合包协议，true 为要求询问，false 为不要求询问
+    "author": [
+        {
+            "name": "author.name",
+            "links": [
+                "author.link",
+                "author.link"
+            ]
+        }
+    ],
+    "versionInfo": {
+        "buildType": "GDK", // 版本构建类型，GDK/UWP
+        "version": [1, 26, 60, 02], // 游戏版本号，数组形式
+        "versionStr": "1.26.60.02" // 游戏版本号，字符串形式
+    }
+}
+```
+
+# mods/manifest.json
+
+```json
+{
+    "dll.mods": [ // dll.mods 目录下的 mod 列表，允许从 Github 中拉取 dll 而不内置进包体中
+        "<fileName>.dll": {
+            "file": "<fileName>.dll",
+            "type": "hotInject", // hotInject/preload
+            "delay": 0, // 延迟注入时间，单位毫秒
+            "info":{ // 如果无法匹配上信息，此字段为 null
+                "name": "<modName>",
+                "version": [0, 0, 0, 1],
+                "source": "github.com/author/repo",
+                "releaseTag": "v0.0.1"
+            }
+        }
+    ],
+    "ll.mods": [
+        "author/<ModName>":{
+            "name": "<ModName>",
+            "minLeviLaminaVersion": [0, 0, 0, 1], // 最低 LeviLamina 版本要求，如果是 LeviLamina 本体则不需要填写此项，即为 null
+            "info":{  // 如果无法匹配上信息，此字段为 null
+                "source": "github.com/author/repo",
+                "manifest": "https://levimc.org/api/v4/mods/github.com/author/repo/index.json", // 此处写源清单的地址，请求回来的清单由启动器内与对应模组版本号与依赖等信息
+                "version": [0, 0, 0, 1],
+                "releaseTag": "v0.0.1",
+            }
+        }
+    ]
+}
+```
